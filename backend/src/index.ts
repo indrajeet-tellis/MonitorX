@@ -11,6 +11,7 @@ dotenv.config();
 // Import routes
 import authRoutes from './api/auth/auth.routes';
 import employeeRoutes from './api/employees/employees.routes';
+import attendanceRoutes from './api/attendance/attendance.routes';
 
 // Import utilities
 import { ResponseUtil } from './utils/response.util';
@@ -74,6 +75,7 @@ app.get('/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/attendance', attendanceRoutes);
 
 // API info endpoint
 app.get('/api', (req, res) => {
@@ -106,6 +108,24 @@ app.get('/api', (req, res) => {
         bulkUpdate: 'POST /api/employees/bulk-update',
         profileCompletion: 'GET /api/employees/:id/profile-completion',
         sendEmail: 'POST /api/employees/:id/send-email',
+      },
+      attendance: {
+        punchIn: 'POST /api/attendance/punch-in',
+        punchOut: 'POST /api/attendance/punch-out',
+        currentSession: 'GET /api/attendance/current-session',
+        sessions: 'GET /api/attendance/sessions',
+        analytics: 'GET /api/attendance/analytics',
+        summary: 'GET /api/attendance/summary',
+        startBreak: 'POST /api/attendance/breaks/start',
+        endBreak: 'POST /api/attendance/breaks/end',
+        activeBreak: 'GET /api/attendance/breaks/active',
+        breakHistory: 'GET /api/attendance/breaks/history',
+        breakAnalytics: 'GET /api/attendance/breaks/analytics',
+        timerAlerts: 'GET /api/attendance/timer/alerts',
+        timerState: 'GET /api/attendance/timer/state',
+        activeSessions: 'GET /api/attendance/active-sessions',
+        complianceReport: 'GET /api/attendance/compliance-report',
+        breakComplianceReport: 'GET /api/attendance/breaks/compliance-report',
       },
       // Add more endpoints as they are implemented
     },
