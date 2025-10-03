@@ -1,0 +1,479 @@
+openapi: 3.0.3
+info:
+  title: MonitorX Attendance API
+  description: Attendance tracking and time monitoring endpoints for MonitorX
+  version: 1.0.0
+
+paths:
+  /attendance/punch-in:
+    post:
+      summary: Employee punch in to start work session
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Punch in successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/AttendanceSession'
+                  message:
+                    type: string
+                    example: "Punched in successfully"
+        '400':
+          description: Already punched in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/punch-out:
+    post:
+      summary: Employee punch out to end work session
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Punch out successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/AttendanceSession'
+                  message:
+                    type: string
+                    example: "Punched out successfully"
+        '400':
+          description: No active session found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/current-session:
+    get:
+      summary: Get current attendance session for employee
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current session retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/AttendanceSession'
+        '404':
+          description: No active session found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/breaks/start:
+    post:
+      summary: Start a break
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                breakType:
+                  type: string
+                  enum: [lunch, coffee, other]
+                  default: other
+                  description: Type of break
+      responses:
+        '201':
+          description: Break started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/BreakRecord'
+                  message:
+                    type: string
+                    example: "Break started successfully"
+        '400':
+          description: Already on break or no active session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/breaks/end:
+    post:
+      summary: End current break
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Break ended successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/BreakRecord'
+                  message:
+                    type: string
+                    example: "Break ended successfully"
+        '400':
+          description: Not currently on break
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/sessions:
+    get:
+      summary: Get attendance sessions for an employee
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          description: Employee ID (admin only)
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: false
+          description: Start date filter (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: false
+          description: End date filter (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          required: false
+          description: Page number
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          description: Items per page
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Sessions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      sessions:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AttendanceSession'
+                      pagination:
+                        $ref: '#/components/schemas/Pagination'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /attendance/analytics:
+    get:
+      summary: Get attendance analytics (admin only)
+      tags: [Attendance]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: employeeId
+          in: query
+          required: false
+          description: Filter by specific employee
+          schema:
+            type: string
+        - name: departmentId
+          in: query
+          required: false
+          description: Filter by department
+          schema:
+            type: string
+        - name: teamId
+          in: query
+          required: false
+          description: Filter by team
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: false
+          description: Start date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: false
+          description: End date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Analytics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/AttendanceAnalytics'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (admin access required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    AttendanceSession:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "session_123456789"
+        employeeId:
+          type: string
+          example: "emp_123456789"
+        loginTime:
+          type: string
+          format: date-time
+          example: "2024-01-15T09:00:00Z"
+        logoutTime:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        lastKnownState:
+          type: string
+          enum: [punched_in, on_break, punched_out]
+          example: "punched_in"
+        totalWorkTime:
+          type: integer
+          description: Total work time in minutes
+          example: 240
+        totalBreakTime:
+          type: integer
+          description: Total break time in minutes
+          example: 30
+        wasSharingScreen:
+          type: boolean
+          example: false
+        breaks:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreakRecord'
+        createdAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T09:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T09:00:00Z"
+
+    BreakRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "break_123456789"
+        sessionId:
+          type: string
+          example: "session_123456789"
+        startTime:
+          type: string
+          format: date-time
+          example: "2024-01-15T12:30:00Z"
+        endTime:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-01-15T13:00:00Z"
+        breakType:
+          type: string
+          enum: [lunch, coffee, other]
+          example: "lunch"
+        duration:
+          type: integer
+          description: Duration in minutes
+          example: 30
+        isAutomatic:
+          type: boolean
+          description: True if triggered by disconnection
+          example: false
+
+    AttendanceAnalytics:
+      type: object
+      properties:
+        totalWorkHours:
+          type: number
+          description: Total work hours in the period
+          example: 160.5
+        totalBreakHours:
+          type: number
+          description: Total break hours in the period
+          example: 20.0
+        averageDailyHours:
+          type: number
+          description: Average daily work hours
+          example: 8.5
+        punctualityRate:
+          type: number
+          description: Percentage of on-time punch-ins
+          example: 95.5
+        totalSessions:
+          type: integer
+          description: Total number of sessions
+          example: 20
+        breakFrequency:
+          type: number
+          description: Average breaks per session
+          example: 2.3
+        employees:
+          type: array
+          items:
+            type: object
+            properties:
+              employeeId:
+                type: string
+              employeeName:
+                type: string
+              totalHours:
+                type: number
+              sessions:
+                type: integer
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 100
+        totalPages:
+          type: integer
+          example: 5
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "No active session found"
+        code:
+          type: string
+          example: "NO_ACTIVE_SESSION"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
