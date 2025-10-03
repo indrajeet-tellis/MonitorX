@@ -8,26 +8,26 @@
 ## Execution Flow (main)
 ```
 1. Parse user description from Input
-   ’ If empty: ERROR "No feature description provided"
+   ï¿½ If empty: ERROR "No feature description provided"
 2. Extract key concepts from description
-   ’ Identify: actors, actions, data, constraints
+   ï¿½ Identify: actors, actions, data, constraints
 3. For each unclear aspect:
-   ’ Mark with [NEEDS CLARIFICATION: specific question]
+   ï¿½ Mark with [NEEDS CLARIFICATION: specific question]
 4. Fill User Scenarios & Testing section
-   ’ If no clear user flow: ERROR "Cannot determine user scenarios"
+   ï¿½ If no clear user flow: ERROR "Cannot determine user scenarios"
 5. Generate Functional Requirements
-   ’ Each requirement must be testable
-   ’ Mark ambiguous requirements
+   ï¿½ Each requirement must be testable
+   ï¿½ Mark ambiguous requirements
 6. Identify Key Entities (if data involved)
 7. Run Review Checklist
-   ’ If any [NEEDS CLARIFICATION]: WARN "Spec has uncertainties"
-   ’ If implementation details found: ERROR "Remove tech details"
+   ï¿½ If any [NEEDS CLARIFICATION]: WARN "Spec has uncertainties"
+   ï¿½ If implementation details found: ERROR "Remove tech details"
 8. Return: SUCCESS (spec ready for planning)
 ```
 
 ---
 
-## ¡ Quick Guidelines
+## ï¿½ Quick Guidelines
 -  Focus on WHAT users need and WHY
 - L Avoid HOW to implement (no tech stack, APIs, code structure)
 - =e Written for business stakeholders, not developers
@@ -49,6 +49,15 @@ When creating this spec from a user prompt:
    - Error handling behaviors
    - Integration requirements
    - Security/compliance needs
+
+## Clarifications
+
+### Session 2025-10-03
+- Q: Which regulatory compliance framework should MonitorX adhere to for employee monitoring and data privacy? â†’ A: Indian Regulatory
+- Q: How should employee consent for screen sharing be recorded and stored according to Indian IT regulations? â†’ A: Agreeing to Teams and Conditions mentioned in the offer letter and a checkbox at onbaording to agree the term and condiotns of remote sharing and tracking permissions
+- Q: What is the maximum number of concurrent employees the system should support for real-time monitoring and screen sharing? â†’ A: 100 concurrent employees (small organization)
+- Q: How long should employee data be retained after termination of employment according to Indian regulations? â†’ A: 3 years post-termination (standard retention)
+- Q: What are the standard business hours that should be considered for uptime requirements and monitoring scope? â†’ A: Flexible hours based on individual employee shifts
 
 ---
 
@@ -81,7 +90,7 @@ MonitorX is a comprehensive employee monitoring and task management system that 
 - **FR-001**: System MUST allow employees to punch in/out with automatic session creation and timestamp tracking
 - **FR-002**: System MUST provide real-time work timer that pauses during breaks and resumes upon return
 - **FR-003**: System MUST support manual break management with classification (lunch, coffee, other)
-- **FR-004**: System MUST enable optional screen sharing with explicit employee consent and administrative controls
+- **FR-004**: System MUST enable optional screen sharing with consent captured during onboarding through checkbox agreement to monitoring terms
 - **FR-005**: System MUST provide real-time broadcasting of timer updates, break status, and agent state changes to authorized administrators
 - **FR-006**: System MUST support task creation, assignment, and tracking with status progression and priority management
 - **FR-007**: System MUST enable department, team, and shift management with employee assignments
@@ -92,7 +101,15 @@ MonitorX is a comprehensive employee monitoring and task management system that 
 - **FR-012**: System MUST provide attendance analytics and reporting with work hours, break time, and punctuality metrics
 - **FR-013**: System MUST support task collaboration with comments, file attachments, and activity history
 - **FR-014**: System MUST send automated email notifications for employee onboarding with secure credentials
-- **FR-015**: System MUST ensure all monitoring activities comply with privacy regulations and employee consent requirements
+- **FR-015**: System MUST ensure all monitoring activities comply with Indian Information Technology Act and employee consent requirements
+
+### Non-Functional Requirements
+- **NFR-001**: System MUST support up to 100 concurrent employees for real-time monitoring and screen sharing
+- **NFR-002**: System MUST maintain real-time timer updates with latency under 100ms
+- **NFR-003**: System MUST provide 99.9% uptime during employee shift hours
+- **NFR-004**: System MUST store attendance data for 7 years to comply with Indian regulations
+- **NFR-006**: System MUST retain terminated employee data for 3 years post-employment with secure archiving
+- **NFR-005**: System MUST encrypt all employee personal and financial data at rest and in transit
 
 ### Key Entities *(include if feature involves data)*
 - **Employee**: Core workforce entity with personal, professional, and financial information, assigned to departments, teams, and shifts
